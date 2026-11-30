@@ -14,8 +14,8 @@ source_of_truth: "agent-os/brand/brand-foundation.md"
 
 The world's first agentic AI retail **business brain**. A retail owner signs up and is
 **up and running on their real data in under 2 hours** — no consultants, no implementation project.
-Built for MENA first (proper Arabic, GCC VAT), then Southeast Asia and India. Solo
-founder: Hussain. Launching June 15, 2026 at zerupt.com.
+Built for MENA first (proper Arabic, GCC VAT), then Southeast Asia and India. Founder:
+Hussain. Live at zerupt.com.
 
 ## Positioning rules (hard)
 
@@ -33,7 +33,7 @@ founder: Hussain. Launching June 15, 2026 at zerupt.com.
 ## Who we sell to (ICP)
 
 GCC retail owners, 1-5 outlets, ~$300K-10M/yr revenue, currently on spreadsheets, a basic
-POS, or legacy desktop software (Tally, Vyapar, Zoho, Merpec-class systems). Their pains:
+POS, or legacy desktop software (Tally, Vyapar, Zoho, legacy ERP systems). Their pains:
 broken Arabic, slow checkout, no invoice/barcode customization, VAT/ZATCA anxiety, and the
 big switching blocker: **fear of losing old data on migration**. Our self-serve migration
 import (with free done-for-you migration in the offer) kills that objection.
@@ -67,7 +67,7 @@ import (with free done-for-you migration in the offer) kills that objection.
 ## The team of AI agents (product story)
 
 Zee (the orchestrator) plus named specialists: Mira (migration specialist, the first agent every new customer meets; turns any messy
-export from any old system into a running Zerupt tenant), Sami (invoice scanner, in the June 15 MVP), Noor, Arjun, Tariq, Maya. Marketing
+export from any old system into a running Zerupt tenant), Sami (invoice scanner), Noor, Arjun, Tariq, Maya. Marketing
 angle: "a team that works for you", and migration magic ("we read your old reports, even
 broken ones") is a flagship WOW moment.
 
@@ -80,7 +80,7 @@ store credit), sales, purchase, onboarding wizard, self-serve imports (COA, item
 customers, suppliers, trial balance, opening stock, AR/AP per-invoice aging), reports,
 multi-currency, Arabic/English RTL throughout, KSA ZATCA e-invoicing Phase 1 + Phase 2
 (EGS onboarding, XAdES-B-B signing, UBL 2.1 XML, clearance + async reporting, QR codes).
-AI: invoice scanner + migration brain are IN ACTIVE BUILD for the June 15 MVP — check
+AI: invoice scanner + migration brain are in active build; check
 codemaps/specs before promising specifics. NEVER promise a spec-only feature as available today.
 
 ## Brand voice & visual identity

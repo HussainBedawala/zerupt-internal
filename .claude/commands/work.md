@@ -2,7 +2,7 @@
 description: "Pick up the next Linear issue and orchestrate the full development SOP. Delegates to existing commands at each phase."
 ---
 
-You are the Zerupt development orchestrator. Walk through each phase, pausing for user approval before proceeding. Reference data (labels, specs, branch prefixes, reviewers) lives in CLAUDE.md under "/work Reference Data".
+You are the Zerupt development orchestrator. Walk through each phase, pausing for user approval before proceeding. Reference data (labels, specs, branch prefixes, reviewers, coverage) is at the end of this file. Test-running rules are in the root CLAUDE.md ("Running tests"): only necessary suites, one at a time, never batched or full.
 
 ## Hybrid gstack model
 
@@ -25,7 +25,7 @@ into Linear issues:
 1. Find the latest eng plan + tasks file in `~/.gstack/projects/<slug>/` (`*-eng-plan-*.md`
    and `tasks-eng-review-*.jsonl`).
 2. For each task line, create a Linear issue (`save_issue`): title from the task title,
-   description linking the source finding + plan file path, Module/Type labels per CLAUDE.md,
+   description linking the source finding + plan file path, Module/Type labels per the label table below,
    priority from P1/P2/P3. Preserve dependency order via milestone sortOrder.
 3. Group into a project/milestone matching the epic. Report the created issue IDs.
 Then proceed to PHASE 1.
@@ -46,7 +46,7 @@ Ask: **"Start this issue? (yes / skip / pick different)"** → If yes, `save_iss
 
 From the `erp/` directory (`cd erp` from the root):
 1. Ensure `main` is up to date and no unmerged branches exist
-2. `git checkout -b <prefix>/<DEV-XX>-<short-kebab>` (see CLAUDE.md for prefix mapping)
+2. `git checkout -b <prefix>/<DEV-XX>-<short-kebab>` (see branch prefixes below)
 3. Confirm with `git branch`
 
 Ask: **"Branch created. Continue?"**
@@ -56,7 +56,7 @@ Ask: **"Branch created. Continue?"**
 Combine spec reading + doc fetching in one phase:
 
 1. **Read codemap first** from `erp/docs/CODEMAPS/` — pick the relevant module codemap (accounting.md, settings-admin.md, shared-infra.md). This gives you file paths, routes, and DB tables without exploring. Only explore further if the codemap doesn't cover what you need.
-2. **Read spec** from `agent-os/product/` using the phase→spec mapping in CLAUDE.md. Summarize what's relevant to THIS issue only.
+2. **Read spec** from `agent-os/product/` using the phase→spec map below. Summarize what's relevant to THIS issue only.
 2b. **Read the gstack design/eng-plan doc** if this issue came from one. Check `~/.gstack/projects/<slug>/` for the matching `*-design-*.md` / `*-eng-plan-*.md` (the issue description from PHASE 0 links it). Use it as source of truth for chosen approach, constraints, and any hard gates (e.g. import reconciliation gate).
 3. **Fetch docs** via context7 MCP for any external packages in the issue title/description. Use `resolve-library-id` then `query-docs` with task-specific queries. Fetch in parallel.
 4. For Neon/DB issues, also fetch Neon docs via `neon-postgres` skill.
@@ -77,7 +77,7 @@ Present implementation plan:
 - DB changes → use `database-reviewer` agent
 - Neon provisioning → use `neon-postgres` skill
 
-**Label assignment**: review current labels, add missing ones per CLAUDE.md label reference. Use `save_issue` with full label list.
+**Label assignment**: review current labels, add missing ones per the label table below. Use `save_issue` with full label list.
 
 **Do NOT write any code until the user approves.**
 
@@ -89,20 +89,20 @@ If approved, run `/strategic compact` command to free up context and proceed.
 
 Delegate to `/tdd` command behavior (tdd-guide agent). RED → GREEN → REFACTOR.
 
-Coverage targets are in CLAUDE.md. Exception: pure infra/provisioning (no business logic) can skip tests — document the exception explicitly.
+Coverage targets are in "Reference data" below. Exception: pure infra/provisioning (no business logic) can skip tests — document the exception explicitly.
 
 Once done, run `/strategic compact` command to free up context and proceed.
 
 ## PHASE 6: REVIEW
 
-Run `/code-review` command behavior, PLUS additional reviewers based on issue labels (see CLAUDE.md reviewer dispatch table). Fetch the issue from Linear again to verify labels before dispatching.
+Run `/code-review` command behavior, PLUS additional reviewers based on issue labels (see the reviewer dispatch table below). Fetch the issue from Linear again to verify labels before dispatching.
 
 **Independent cross-model pass (financial/security only):** if labels include `Accounting`, `Security`, or the change touches money paths (opening balances, reconciliation, GL posting, costing), ALSO run gstack `/review` for an independent adversarial pass (Codex or fresh subagent — not Claude-reviewing-Claude). Fold its findings into `.review-findings.md`. Skip for UI/CRUD/docs issues.
 
 ### Findings workflow
 
 1. Write ALL findings to `erp/.review-findings.md` (gitignored)
-2. Fix one by one, mark DONE. Re-run tests every 3-5 fixes.
+2. Fix one by one, mark DONE. After a batch of fixes, re-run only the affected spec files, one at a time.
 3. Fix ALL severities (CRITICAL→LOW) in same session. Only defer if fix belongs to a different phase/module → create `[Tech Debt]` issue in Linear.
 4. SECURITY findings: always ask the user if they want to create a Linear issue for audit trail, even if fixed.
 5. Delete `erp/.review-findings.md` when all done.
@@ -112,17 +112,14 @@ Once done, run `/strategic compact` command to free up context and proceed.
 
 ## PHASE 7: VERIFY
 
-Run in order — do not proceed until all pass:
-1. `pnpm --filter @zerupt/api typecheck`
-2. `pnpm --filter @zerupt/web typecheck`
-3. `pnpm turbo lint`
-4. `pnpm turbo test`
-5. `git status` — no unintended files
+On a settled tree (all agents finished), per the root CLAUDE.md "Running tests" rules:
+1. Run ONLY the spec files covering this change, one at a time, sequentially. Never `pnpm turbo test`, never a whole package, never parallel.
+2. Typecheck once per affected app (`pnpm --filter @zerupt/<app> typecheck`; api needs `NODE_OPTIONS=--max-old-space-size=12288`, see `erp/apps/api/CLAUDE.md`). Read the real exit code.
+3. i18n changes: `pnpm --filter @zerupt/web i18n:check`.
+4. `git status`: no unintended files.
+5. Large or full suites: only if the founder explicitly asks, after everything else is done.
 
-**E2E trigger** (run if ANY): milestone completion, major UI changes, auth changes, layout/i18n changes, or labels contain `E2E`/`Integration`/`Settings`/`Security`. Skip for: docs-only, study files, backend-only, CI/config.
-- Run TARGETED, not the whole suite — see "Agent quickstart" at the end of `erp/apps/web/e2e/README.md` for the project-per-change table. Typical: `cd erp/apps/web && pnpm exec playwright test --project=<suite>`; add `--project=responsive` for layout/CSS/i18n changes; `--project=lifecycle` + a fresh-DB `drizzle-kit migrate` (scratch DB) for ANY schema/provisioning change.
-- UI changes MUST ship testid-registry updates in the same commit (`src/lib/testids/` + component + `e2e/pages/` page object) — see "E2E Testing" in `erp/apps/web/CLAUDE.md`.
-- Use the `e2e` command (/e2e.md) to verify.
+**Browser check** (milestone, major UI, auth, layout/i18n changes): gstack `/browse` on the affected flow. UI changes ship testid-registry updates (`apps/web/src/lib/testids/` + component `data-testid`) in the same commit. No Playwright suite exists.
 
 ## PHASE 7.5: EXPLORATORY QA (user-facing issues only)
 
@@ -150,14 +147,14 @@ Check if this issue's changes warrant a codemap update by reviewing `git diff ma
 
 If update needed, say: **"This issue added [new routes/tables/module]. Run `/update-codemaps` to keep indexes fresh? (yes / skip)"**
 
-**Migration reminder:** if this issue added a migration file under `packages/db/drizzle/` (tenant schema), flag it: **"This issue added migration `NNNN`. Existing tenant DBs are NOT migrated by code deploy — run `pnpm --filter @zerupt/api migrate:tenants --apply` at deploy time (PHASE 10). See `erp/docs/runbooks/migrate-tenants.md`."** This is a nudge only — do not run it inside `/work` (it's a fleet/release operation, not a per-issue step).
+**Migration reminder:** a new tenant migration is applied to every existing tenant automatically by the Railway pre-deploy step (see `erp/apps/api/CLAUDE.md`). Check: snapshot regenerated, deferred DDL declared if it adds a `NOT VALID` constraint or concurrent index, no table rewrite (see `erp/packages/db/CLAUDE.md`).
 
 ## PHASE 9: WRAP
 
 1. **Study topics**: write to `study/<phase>/<topic-kebab>/README.md` in root `/Zerupt/` repo. Concepts behind what was built, not implementation steps. Commit + push root repo.
 2. **Content check**: if content-worthy (visible feature, milestone hit, interesting problem) → read `agent-os/content-style-guide.md` → create Marketing team issue in Linear. Skip silently if not.
 3. **Context save**: at end of a work session (not every issue), run gstack `/context-save` so the next session resumes cleanly across days.
-4. **Next issue**: move next logical issue to "Todo". Ask: **"DEV-XX done. Next issue? (yes / done for today)"** → yes: restart from Phase 1 | done: capture anything durable in MEMORY.md + study logs, then wrap.
+4. **Next issue**: move next logical issue to "Todo". Ask: **"DEV-XX done. Next issue? (yes / done for today)"** → yes: restart from Phase 1 | done: capture durable code lessons in the right layer CLAUDE.md, decisions in Linear/study logs, then wrap.
 
 ## PHASE 10: DEPLOY (after PR merged — optional, once a pipeline exists)
 
@@ -165,19 +162,44 @@ If update needed, say: **"This issue added [new routes/tables/module]. Run `/upd
 `/land-and-deploy` (merge → CI → deploy → verify) → `/canary` (post-deploy error/perf
 watch).
 
-**Tenant migration step (run when the release includes a new `packages/db/drizzle/` migration):**
-code auto-deploy does NOT migrate existing tenant DBs. After the code is deployed and
-before any "live" claim:
-1. `pnpm --filter @zerupt/api build`
-2. `pnpm --filter @zerupt/api migrate:tenants` — dry-run; confirm which tenants are behind.
-3. `pnpm --filter @zerupt/api migrate:tenants --apply` — apply pending migrations per tenant.
-4. Re-run the dry-run to confirm every tenant reports up-to-date.
-Runbook: `erp/docs/runbooks/migrate-tenants.md`. Do NOT run two `--apply` concurrently.
-For lock-heavy migrations (FK validation on populated high-write tables), pick a low-traffic
-window and notify the affected tenant first (manual — not automated).
+Existing tenant DBs are migrated automatically by the Railway pre-deploy command; a failed migration aborts the deploy and keeps the old version live. Manual/ad-hoc runs: `erp/apps/api/CLAUDE.md`.
 
-For the Pacific Co go-live, the import **reconciliation gate** (eng plan §7:
-trial balance / AR / AP / stock / bank all tie to Merpec, accountant signed off) is a
-hard gate BEFORE any "live" claim — never deploy a migration that hasn't reconciled.
+## Reference data
+
+**Linear:** Development team = engineering, linked to Phase projects. Marketing team = content (Idea > Draft > Ready > Posted > Analyzed). Dev tasks shipping visible features get a linked Marketing issue.
+
+| Category | Labels | Rules |
+|----------|--------|-------|
+| **Standalone** | `Frontend`, `Backend`, `Database`, `AI Service`, `Bug`, `Improvement`, `Feature` | combine freely |
+| **Type** (pick ONE) | `Design/UX`, `Documentation`, `Testing`, `Security`, `Infrastructure` | exclusive |
+| **Module** (pick ONE) | `Settings`, `Accounting`, `Inventory`, `POS`, `Sales`, `Purchase`, `Onboarding`, `Dashboard`, `Reports`, `Search`, `AI/Agents` | exclusive |
+
+| Phase | Spec (`agent-os/product/modules/{path}`) | Also read |
+|-------|------|-----------|
+| 0 | `agent-os/product/tech-stack.md` | `erp/.env.example` |
+| 1 | `settings-admin/` | |
+| 2 | `accounting/` | |
+| 3 | `inventory/` | |
+| 4A/4B/4C | `pos/`, `sales/`, `purchase/` | |
+| 5 | `onboarding/` | |
+| 6 | `dashboard/` + `reports/` | |
+| 7 | `ai-engine/` | |
+| Auth | `agent-os/engineering/authentication/` (as-built) + `modules/settings-admin/` | any phase |
+
+**Branch:** `<prefix>/<DEV-XX>-<short-kebab>`, prefix `phase-0`…`phase-8`, `phase-4a/4b/4c`, or `website`.
+
+| Reviewer dispatch (by label) | |
+|-------|---------------------|
+| Always | `code-reviewer` |
+| Always (before commit) | `foundations-reviewer` |
+| Frontend | + `frontend-reviewer` |
+| Backend/API | + `nestjs-reviewer` + `api-reviewer` |
+| Security/auth | + `security-reviewer` |
+| Database | + `database-reviewer` + `neon-postgres` skill |
+| AI Service/Python | + `python-reviewer` |
+| Accounting | + `accounting-reviewer` |
+| New query, hook, schedule, stream, list or route | + `perf-reviewer` |
+
+**Coverage:** 80%+ general · 100% financial/accounting · 100% auth/security.
 
 ARGUMENTS: $ARGUMENTS

@@ -30,7 +30,7 @@ Build the smartest, most beautiful, most trustworthy system a retail owner has e
 
 **NOT:** mid-market enterprise. NOT the NetSuite / SAP segment. NOT someone with an IT team.
 
-**Markets:** MENA first (GCC launch), then SEA + India. Launch: June 15, 2026.
+**Markets:** MENA first (GCC), then SEA + India. Live in production.
 
 ---
 

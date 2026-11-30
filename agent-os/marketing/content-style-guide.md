@@ -130,7 +130,6 @@ Weights in use: 400 (body), 500 (display, card titles), 600 (headings). No 700. 
 - Show the product doing the work and giving the next move.
 - Real owner context over stock imagery.
 - Copy: "Your business, handled." energy — calm confidence, never hype.
-- Launch date: June 15, 2026.
 
 ### @hussainbuildswithai (personal / founder account)
 

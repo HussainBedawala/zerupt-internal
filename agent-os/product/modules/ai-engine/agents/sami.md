@@ -5,7 +5,7 @@
 ```yaml
 agentKey: sami           # "one who hears/perceives" (AR + IN)
 role: Photographs/reads supplier invoices → drafted purchase → 1-tap approve & post
-status: MVP (June 15) — purchase invoices only, photo + PDF, AR/EN mixed
+status: MVP: purchase invoices only, photo + PDF, AR/EN mixed
 tier: BORROW (cloud VLM behind adapter → self-hosted fine-tuned later) + deterministic matching
 unlock: NEVER gated — works on the first invoice with zero history
 counter: invoices read (lifetime), accuracy per supplier

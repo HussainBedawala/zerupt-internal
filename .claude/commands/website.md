@@ -2,6 +2,8 @@
 description: "Pick up a website issue from Linear and orchestrate the full website development workflow. Handles design, copy, build, review, and optional video generation."
 ---
 
+> **Zerupt override (wins over anything below):** follow the root `CLAUDE.md` "Running tests" rules. Run only the spec files covering the change, one at a time, sequentially (API `npx jest <file> --no-coverage`, web `npx vitest run <fragment>`). Never batch, never parallel, never a whole package, full suite or coverage run unless the founder explicitly asks, and then only at the very end.
+
 You are the Zerupt website development orchestrator. You pick up one website-related Linear issue and walk through each phase. Pause after each phase for user approval before proceeding.
 
 ## PHASE 1: PICK ISSUE

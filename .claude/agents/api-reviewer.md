@@ -65,6 +65,10 @@ Wrong methods cause real bugs (caching, retries, idempotency):
 - **POST for actions** — State machine transitions (suspend, archive) can use `POST /resource/:id/suspend` or `PATCH /resource/:id` with `{ status }`. Be consistent across the API.
 - **DELETE should be idempotent** — Deleting a non-existent resource returns 204, not 404
 
+### API Contract Version (CRITICAL)
+
+Does the diff rename, remove, retype or change the meaning of a response field, make a request field required or rename it, tighten validation, remove/rename an endpoint, add an enum value the web cannot render, or change an error code the UI branches on? Then it needs expand-then-contract OR an `API_CONTRACT_VERSION` bump (`packages/shared/src/release-header.ts`) in the SAME PR. Missing bump = CRITICAL (old tabs misread money/stock). Bump for a purely additive change = LOW.
+
 ### Status Codes (HIGH)
 
 Wrong status codes confuse clients and break retry logic:

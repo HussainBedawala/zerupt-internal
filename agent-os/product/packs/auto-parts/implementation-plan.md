@@ -26,7 +26,7 @@
 
 - **Ponytail / lazy-first:** reuse `ItemsService`, `PriceResolutionService`, `resolvePackUnit`, `item_categories`, `item_barcodes`, `materializedStockLevels`, `price_lists`, COA overlay, `seed-config.step` pattern. No parallel taxonomy, no hand-rolled money/qty/pickers. Every reuse cited in the task. Mark deliberate deferrals `// ponytail:`.
 - **Dynamic, never hardcoded:** grades, brands, families, vehicles, taxonomy = tenant data/lookups. No hardcoded enum for grade. No hardcoded English/Arabic — primary/secondary from the supported-languages registry.
-- **Brand-agnostic:** zero `tenant.brand` branches anywhere. Print/email templates (M5) inherit brand from `brand/` config. Test asserts identical behavior for a Zerupt vs Merpec tenant.
+- **Brand-agnostic:** zero `tenant.brand` branches anywhere. Print/email templates (M5) inherit brand from `brand/` config. Zerupt is the only brand; no brand-specific behavior exists.
 - **Locale-aware:** every entity carries `name`/`nameAlt` (or `label`/`labelAlt`); search matches BOTH columns; list ORDER BY uses locale-aware collation; display + sort locale resolved from tenant language registry, never hardcoded `en` (fix #9).
 - **Config / entitlement:** every pack controller `@RequiresModule("auto_parts")`; fail-CLOSED on any resolution error.
 - **Money/tenant/auth non-negotiables:** every query tenant-scoped via Drizzle builder (no hand-assembled SQL; avoid the `= ANY(${jsArray})` tuple footgun); 100% coverage on money + entitlement paths; immutable audit log on every pack mutation (esp. family merge).

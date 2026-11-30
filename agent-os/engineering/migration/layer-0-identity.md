@@ -98,7 +98,6 @@ Layer 0 lives in the **central admin database**, not in the customer's own datab
 | **Country locks the currency** | Getting the country wrong is only fixable by starting over |
 | **The plan must exist first** | No silent fallback. The request simply fails |
 | **The web address has rules** | Lowercase letters, numbers and hyphens, not a reserved word, and not already taken |
-| **Brand is checked against the website it was requested from** | A script calling the system directly will always get `zerupt`. Creating a Merpec-branded tenant needs a different route. **This needs solving before we migrate a Merpec-branded customer** |
 | **Setup takes minutes and runs in the background** | The migration tool must poll for readiness |
 | **Only one setup job can run per tenant at a time** | A second attempt is refused while one is running |
 

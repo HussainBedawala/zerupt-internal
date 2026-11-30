@@ -11,9 +11,9 @@ Hussain's dad from an existing 5-branch Middle East operator) is validation inpu
 requirement is customer-specific, and where the dad/customer is unsure (e.g. exact family semantics)
 we decide the industry-standard way (see §9–10).
 
-**Brand-agnostic — works for BOTH Zerupt and Merpec.** The pack is a Zerupt-wide vertical capability.
-Any tenant, under any brand, that is in the auto-parts business activates it the same way (§6). It is
-NOT a Merpec feature; Merpec (Kuwait) simply happens to have the first auto-parts customers. Nothing in
+**Vertical, not customer-specific.** The pack is a Zerupt-wide vertical capability.
+Any tenant in the auto-parts business activates it the same way (§6). It is
+NOT a one-customer feature, even though the first auto-parts customers came first. Nothing in
 the pack branches on `tenant.brand`.
 
 Auto-parts is the **first industry pack** and it defines the reusable **Industry Pack framework**
@@ -144,7 +144,7 @@ Pack "auto-parts" = {
 ## 6. Flagging + activation (entitlement)
 
 Today entitlement is **plan-driven only** (`plans.modules` jsonb). A per-customer plan is the
-anti-pattern we reject, and merpec-standard (all-modules) is the wrong grain (not every merpec
+anti-pattern we reject, and a bundled all-modules plan is the wrong grain (not every
 tenant is auto-parts). So add a **per-tenant pack layer**:
 
 - **`tenant_packs`** (admin DB): tenantId, packKey, status(active/…), version, activatedAt.

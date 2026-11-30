@@ -93,7 +93,7 @@ Use this to test changes before pushing — it reads the local `agent-os/` inste
   `list_features` catalog is the source of truth (e.g. ZATCA e-invoicing is shipped; PCSID
   renewal is still planned).
 - **Brand is canonical.** `get_brand` wins over anything else. Say "up and running," never
-  "live"; no em dashes; sentence case; launch is June 15, 2026.
+  "live"; no em dashes; sentence case.
 - **It's read-only.** The MCP never writes. To change what agents see, edit `agent-os/` and
   push to `main` (the server picks it up within ~5 minutes).
 

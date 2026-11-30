@@ -5,7 +5,7 @@
 ```yaml
 agentKey: mira           # name provisional — owes negative-meanings check (AR/EN/HI/Bahasa)
 role: Reads any old-system export, rebuilds the business, says what's missing
-status: MVP (June 15) — deterministic core (Layers 1–2 + matching UX); Layer 3 inference = Phase B
+status: MVP: deterministic core (Layers 1–2 + matching UX); Layer 3 inference = Phase B
 tier: OWN (structural detection + inference) + RENT (schema-only LLM tail)
 unlock: NEVER gated — on the job from minute one, before any data exists
 counter: files read / records migrated / money reconciled (NOT lifetime money found)

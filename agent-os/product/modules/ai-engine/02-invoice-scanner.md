@@ -1,4 +1,4 @@
-# Sami — Invoice Scanner (MVP flagship, ships June 15)
+# Sami — Invoice Scanner (MVP flagship)
 
 > The acquisition hook: **photograph any supplier invoice → posted purchase, stock updated, VAT handled — in seconds.** Works on the first invoice with zero history. The bar (set by a skeptical retail veteran): *boringly reliable*, not impressive-when-it-works.
 

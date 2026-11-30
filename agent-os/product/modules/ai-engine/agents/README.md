@@ -5,8 +5,8 @@ One file per agent. Each card is **self-sufficient**: an LLM (or human) loading 
 | Card | Agent | Status |
 |---|---|---|
 | `zee.md` | Zee — master, the voice & orchestrator | persona live at launch |
-| `mira.md` | Mira — migration specialist (agent #0) | MVP (June 15) |
-| `sami.md` | Sami — invoice scanner | MVP (June 15) |
+| `mira.md` | Mira — migration specialist (agent #0) | MVP |
+| `sami.md` | Sami — invoice scanner | MVP |
 | *(Phase B)* | Noor (dead stock) · Maya (margin) · Tariq (shrinkage) · Arjun (stockout) | cards written when each is built; interim spec: `../03-money-found-engine.md` |
 
 ## Card format (use for every new agent)

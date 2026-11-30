@@ -59,6 +59,10 @@ const result = await db.query(query, [userId]);
 <div>{userComment}</div>
 ```
 
+### API Contract Version (CRITICAL)
+
+Does the diff rename, remove, retype or change the meaning of a response field, make a request field required or rename it, tighten validation, remove/rename an endpoint, add an enum value the web cannot render, or change an error code the UI branches on? Then it needs expand-then-contract OR an `API_CONTRACT_VERSION` bump (`packages/shared/src/release-header.ts`) in the SAME PR. Missing bump = CRITICAL (old tabs misread money/stock). Bump for a purely additive change = LOW.
+
 ### Code Quality (HIGH)
 
 - **Large functions** (>50 lines) — Split into smaller, focused functions

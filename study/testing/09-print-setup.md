@@ -350,7 +350,7 @@ is now two in practice. One comment closes it.
   `resolveBrand(process.env.NEXT_PUBLIC_BRAND)`, which throws on unset/unknown rather than
   defaulting. The only `Zerupt` strings under `packages/shared/src/print/` are in comments.
   The Chromium renderer resolves its render target from `resolveBrand(getTenantContext()
-  .brand).appUrl` specifically so a Merpec invoice cannot be printed with Zerupt styling
+  .brand).appUrl` specifically so one tenant's invoice cannot be printed with another's styling
   (`chromium-pdf-renderer.ts:442-455`), with `WEB_URL` demoted to a localhost-only dev
   override. Correct.
 - **Audit capture on print setup changes.** All three mutating template endpoints carry

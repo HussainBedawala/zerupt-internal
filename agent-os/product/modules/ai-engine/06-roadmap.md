@@ -2,9 +2,9 @@
 
 > Staged identity: fabric → analyst → employee. Each stage ships when the previous earned trust + data. Dates from 2026-06-07.
 
-## Phase A — MVP (now → June 15): the hook + the wedge
+## Phase A — MVP: the hook + the wedge
 
-- **Sami / Invoice Scanner v1** (full spec: `02-invoice-scanner.md`): purchase invoices, photo+PDF, draft + 1-tap approve & post, correction capture, AR/EN. June 15 window untouched.
+- **Sami / Invoice Scanner v1** (full spec: `02-invoice-scanner.md`): purchase invoices, photo+PDF, draft + 1-tap approve & post, correction capture, AR/EN.
 - **Mira / Migration deterministic core** (full spec: `07-mira-migration-brain.md`) — pre-launch wedge work, because **migration IS the GTM wedge** (see locked migration-wedge strategy): Layer 1 report-pathology detection + repair, Layer 2 cross-file consolidation → decision cards, matching-UX doctrine (create-by-default + bulk accept by confidence band), suspense parking + finish-later task cards, sub-5-minute zero-file path, AI health check + visible status. All vendor-agnostic (no per-vendor adapters); the 11-file Kuwait auto-parts export is the canonical test fixture.
   - Builds on the **AR/AP per-party opening import** built 2026-06-07 (branch `phase-5/import-dialog-ux`): opening-receivables/payables endpoints, party-tagged JE lines, mutual exclusion with TB per control account, reconciliation tie-out. Mira's Layer 2 sits on top of it.
   - Near-term infra fixes (`01`, `05`): party-matching AI rung, un-muzzle column-mapping rung 5, health check / no-silent-degradation, `AI_SERVICE_URL` explicit, model-routing refresh.

@@ -1,5 +1,8 @@
 # Verification Command
 
+> **Zerupt override (wins over anything below):** follow the root `CLAUDE.md` "Running tests" rules. Run only the spec files covering the change, one at a time, sequentially (API `npx jest <file> --no-coverage`, web `npx vitest run <fragment>`). Never batch, never parallel, never a whole package, full suite or coverage run unless the founder explicitly asks, and then only at the very end.
+
+
 Run comprehensive verification on current codebase state.
 
 ## Instructions
@@ -57,5 +60,3 @@ $ARGUMENTS can be:
 - `full` - All checks (default)
 - `pre-commit` - Checks relevant for commits
 - `pre-pr` - Full checks plus security scan
-- `e2e` - Run full E2E suite (smoke + auth + settings): `cd erp/apps/web && pnpm test:e2e`
-- `e2e:settings` - Run only settings navigation E2E: `cd erp/apps/web && pnpm test:e2e -- --project=settings`

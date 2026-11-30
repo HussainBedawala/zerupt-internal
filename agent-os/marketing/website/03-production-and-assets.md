@@ -563,7 +563,7 @@ The following assets need RTL art-direction or mirroring:
 
 ## 9. Production Checklist + Build Priority
 
-### P0, Launch-Critical (must ship June 15)
+### P0, Launch-Critical
 
 | # | Item | Owner | Blocker? |
 |---|---|---|---|

@@ -9,7 +9,7 @@
 - **Status:** shipped
 - **Description:** Shop owners configure one or more named POS terminals (registers), each with its own printer config, receipt template preset, and calibration values. CRUD operations are available; each register tracks its system-printer type, connection method, and cash-drawer setting.
 - **Who it's for:** Shop owner / IT setup.
-- **Constraints / notes:** Per-register printer calibration (dotsWidth, leftOffset, formLength) is stored and used by the print agent. Multiple registers per location are supported.
+- **Constraints / notes:** Per-register printer calibration (dotsWidth, leftOffset) is stored and used by the print agent. Multiple registers per location are supported.
 
 ---
 
@@ -175,7 +175,7 @@
 
 ## Barcode Label Printing
 - **Status:** shipped
-- **Description:** Print barcode labels for items directly from the POS (or inventory module) to a connected thermal or dot-matrix printer via the print agent.
+- **Description:** Print barcode labels for items directly from the POS (or inventory module) to a connected thermal printer via the print agent.
 - **Who it's for:** Shop owner, stock staff.
 - **Constraints / notes:** Label job type is dispatched through the same print agent WebSocket. Label format (size, barcode symbology) is not yet documented as configurable in the frontend UI.
 
@@ -193,7 +193,7 @@
 - **Status:** shipped
 - **Description:** A guided setup wizard (under 2 minutes) detects available printers, prints a calibration test pattern, and saves calibration values and the receipt template preset to the register. Supports both network (LAN TCP) and system (OS queue) printers.
 - **Who it's for:** Shop owner / IT setup.
-- **Constraints / notes:** Calibration values: `dotsWidth`, `leftOffset`, `formLength`. Dot-matrix graphics mode (ESC * 24-pin raster) enables correct Arabic rendering on dot-matrix printers.
+- **Constraints / notes:** Calibration values: `dotsWidth`, `leftOffset`. Dot matrix was removed (Dec 2026); add back only if a customer asks.
 
 ---
 

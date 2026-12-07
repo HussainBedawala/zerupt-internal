@@ -13,7 +13,7 @@ A lightweight per-workstation binary bridges the browser's network sandbox to ra
 | Transport | WebSocket `ws://127.0.0.1:9723` |
 | Origin enforcement | CSWSH check — rejects non-Zerupt origins |
 | Target restriction | RFC1918 addresses only (SSRF guard) |
-| Forwarding | Raw TCP to `host:port` (default 9100) — passes ESC/POS or ESC/P bytes unchanged |
+| Forwarding | Raw TCP to `host:port` (default 9100) — passes ESC/POS bytes unchanged |
 | Packaging | Single-file binary for macOS/Windows/Linux; OS service installer; auto-start |
 | Updates | Notify-only channel — no silent code signing; user approves update |
 
@@ -27,12 +27,13 @@ Each register stores `printerConfig`:
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `printerType` | enum | `thermal_80mm` \| `thermal_58mm` \| `dot_matrix` \| `a4` \| `none` |
+| `printerType` | enum | `thermal_80mm` \| `thermal_58mm` \| `a4` \| `none` |
 | `connection` | enum | `agent` \| `browser` |
 | `host` | string | RFC1918 IP/hostname for agent TCP forwarding |
 | `port` | integer | Raw TCP port (default 9100) |
 | `cashDrawerConnected` | boolean | Cash drawer wired through printer kick pin |
-| `dotMatrixMode` | enum | `text` \| `graphics` — graphics enables ESC * raster path for Arabic |
+
+Dot matrix was removed (Dec 2026); add back only if a customer asks.
 
 ---
 
@@ -41,24 +42,12 @@ Each register stores `printerConfig`:
 The wizard runs in under 2 minutes:
 
 1. **Detect** — ping agent; enumerate configured printers; test TCP reachability.
-2. **Calibrate** — print a border test pattern; operator adjusts dots width, left offset, and form length.
+2. **Calibrate** — print a border test pattern; operator adjusts width and left offset.
 3. **Save** — calibration written to `register.printerConfig`; receipt template selected.
 
 Calibration values:
-- `dotsWidth`: printable columns (dot-matrix) or pixel width (thermal).
+- `dotsWidth`: pixel width of the thermal roll.
 - `leftOffset`: blank columns prepended for centering.
-- `formLength`: lines per fanfold form (1–127; `ESC C` byte limit enforced in UI).
-
----
-
-## Dot-Matrix Graphics Mode
-
-When `dotMatrixMode = graphics`, the dispatcher routes through the ESC * 24-pin raster path instead of character mode. This enables correct Arabic rendering on dot-matrix printers (see study note `escp-and-thermal-printing`).
-
-- Protocol: `ESC * m=39` (24-pin double density, 3 bytes/column, MSB top).
-- Band height: 24 dots. Line spacing set to 24 via `ESC 3 24` during image, restored via `ESC 2` after.
-- Multi-copy: printer initialised once with `ESC @`; the same band sequence is sent N times.
-- Border test respects calibrated width and offset; a text-mode ASCII variant is also available.
 
 ---
 
@@ -80,7 +69,7 @@ Preset stored per register. Overridable per transaction.
 |------|-----------|
 | Gift receipt | All prices replaced with `***`; no payment section; barcode still present for returns |
 | Duplicate band | Second copy printed with `REPRINT / نسخة مكررة` header and reprint timestamp; `reprintCount` incremented |
-| Z-report print | Triggered via agent — same shift-close aggregation as the on-screen Z-report; formatted for thermal or dot-matrix width |
+| Z-report print | Triggered via agent — same shift-close aggregation as the on-screen Z-report; formatted for thermal roll width (80mm or 58mm) |
 
 ---
 

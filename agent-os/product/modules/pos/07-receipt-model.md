@@ -147,14 +147,13 @@
 | `thermal_80mm` | Default at all registers; sale, return, exchange, void, reprint | 48 chars / 80mm roll | Main receipt format; bilingual, QR, barcode |
 | `thermal_58mm` | Registers configured with 58mm hardware | 32 chars / 58mm roll | Narrower layout; same data, condensed labels |
 | `a4` | Customer-linked transaction **or** cashier requests full invoice | A4 portrait | Bilingual tax invoice (see below) |
-| `dot_matrix` | Register set to `dot_matrix`; continuous-form wholesale/B2B outlets | 80-col ESC/P | Carbon-copy single-pass (see below) |
 | `none` | Digital-only or no printer attached | — | Digital receipt only; no print path triggered |
 
 Per-register hardware config (stored in `register.printerConfig`):
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `printerType` | Enum | `thermal_80mm` \| `thermal_58mm` \| `a4` \| `dot_matrix` \| `none` |
+| `printerType` | Enum | `thermal_80mm` \| `thermal_58mm` \| `a4` \| `none` |
 | `connection` | Enum | `browser` (window.print / BLE) \| `agent` (local print agent) |
 | `host` | String | IP/hostname for agent TCP forwarding; RFC1918 only |
 | `port` | Integer | Raw TCP port (default 9100 for ESC/POS printers) |
@@ -169,13 +168,7 @@ Per-register hardware config (stored in `register.printerConfig`):
 - Cashier can trigger from the post-sale screen or from transaction history (manager/cashier with reprint permission).
 - Output path: PDF via browser print dialog (A4 page) or emailed via Resend as PDF attachment.
 
-#### ESC/P Continuous-Form Dot-Matrix Invoice
-
-- Protocol: ESC/P (Epson Standard Code for Printers) — character-mode, not raster.
-- Form geometry: 80 columns, default 33-line form length (11-inch fanfold); configurable per register.
-- Single-pass carbon-copy — the printer strikes through all carbon layers simultaneously; no second print pass.
-- Arabic on dot-matrix: transliteration or English-only fallback (ESC/P has no Unicode support; full Arabic requires a raster approach not practical on 9/24-pin heads at POS speed).
-- Offered at: wholesale outlets, distributors, B2B counters where pre-printed continuous forms are in use.
+Dot matrix was removed (Dec 2026); add back only if a customer asks.
 
 ---
 
@@ -190,7 +183,7 @@ Browsers cannot open raw TCP sockets to printers. A lightweight local agent brid
 | Transport | WebSocket, `ws://127.0.0.1:9723` |
 | Origin enforcement | CSWSH check — agent rejects connections from origins other than the Zerupt web app |
 | Target restriction | RFC1918 addresses only (192.168.x.x, 10.x.x.x, 172.16–31.x.x); agent refuses public IPs (SSRF guard) |
-| Forwarding | Raw TCP to `host:port` (typically 9100) — passes ESC/POS or ESC/P byte streams unchanged |
+| Forwarding | Raw TCP to `host:port` (typically 9100) — passes ESC/POS byte streams unchanged |
 | Installation | Per-workstation binary; auto-starts with OS; no cloud component |
 
 #### ESC/POS Raster Approach for Arabic
@@ -217,7 +210,7 @@ Card-only, wallet, or digital payments do not trigger the drawer. Managers can t
 
 ```
 1. Local print agent available?
-   YES → send raw ESC/POS or ESC/P bytes via WebSocket → TCP 9100
+   YES → send raw ESC/POS bytes via WebSocket → TCP 9100
    NO  ↓
 2. window.print() (browser dialog)
    → for thermal: receipt rendered as narrow print-CSS page

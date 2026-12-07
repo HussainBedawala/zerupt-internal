@@ -560,13 +560,15 @@ Cross-DB recon (tenant `pos_transactions`/`pos_receipts` + admin `receipt_tokens
 
 **Tenant printer config (scopes severity) — all three Asala registers print via the BROWSER, not hardware:**
 
-| Register | printer_type | printer_connection | host/port | cash_drawer_connected | dot_matrix_mode |
-|---|---|---|---|---|---|
-| Register 1 (Shuwaikh) | `none` | `browser` | null | `false` | graphics (unused) |
-| Register 2 | `none` | `browser` | null | `false` | graphics (unused) |
-| Register 3 | `none` | `browser` | null | `false` | graphics (unused) |
+| Register | printer_type | printer_connection | host/port | cash_drawer_connected |
+|---|---|---|---|---|
+| Register 1 (Shuwaikh) | `none` | `browser` | null | `false` |
+| Register 2 | `none` | `browser` | null | `false` |
+| Register 3 | `none` | `browser` | null | `false` |
 
-**Consequence:** Asala's live print path is `window.print()` (the browser fallback) — no thermal ESC/POS, no dot-matrix raster, no network TCP target, no cash-drawer pulse in this tenant. So: the **browser-print full-height receipt (§55/§97)** is the *live-critical* path here; **thermal/dot-matrix/Arabic-canvas/cash-drawer/SSRF-in-a-live-network-config** are **"verify at go-live for hardware tenants"** — the guard/render code is audited sound now, there's just no live network target to exercise it. (This also explains the founder's earlier "shows offline when I print" screenshot: no agent installed → browser path is correct behaviour.)
+Dot matrix was removed (Dec 2026); add back only if a customer asks.
+
+**Consequence:** Asala's live print path is `window.print()` (the browser fallback) — no thermal ESC/POS, no network TCP target, no cash-drawer pulse in this tenant. So: the **browser-print full-height receipt (§55/§97)** is the *live-critical* path here; **thermal/cash-drawer/SSRF-in-a-live-network-config** are **"verify at go-live for hardware tenants"** — the guard/render code is audited sound now, there's just no live network target to exercise it. (This also explains the founder's earlier "shows offline when I print" screenshot: no agent installed → browser path is correct behaviour.)
 
 **Recon — load-bearing 10 invariants (pass/fail):**
 
@@ -591,7 +593,7 @@ Cross-DB recon (tenant `pos_transactions`/`pos_receipts` + admin `receipt_tokens
 
 ### Submodule 10 — recon verdict (2026-07-06)
 
-**The print trust boundary is sound and the print path never blocks a sale.** Both agent guards are enforced in the binary and are attack-resistant — SSRF via resolve-then-check-resolved-IP-then-connect-to-literal (DNS-rebinding-safe, rejects public + cloud-metadata + link-local across v4/v6), CSWSH via an Origin allowlist that rejects suffix-spoofs plus a TOFU pairing-token second layer — and both are already 100% test-covered (63). Printing is fully decoupled from the commit, never throws, and is bounded at 15s (no infinite spinner). The cash-drawer pulse is correctly AND-gated (cash tender AND drawer connected) at the instruction layer. `reprintCount` is a race-safe DB-side increment. **Two things shipped this pass** (`d563d0ff`): #61 print-button in-flight guard (§34), and #62 the country-agnostic receipt-code seam that resolves the open "QR on paper" decision into a 10-year foundation (barcode + link-QR default; fiscal-QR extension point for ZATCA/IRN). #64 stale-version policy decided (warn-not-block). **Asala prints via the browser** (all registers `printer_type=none`), so thermal/dot-matrix/cash-drawer/live-SSRF items are audited-sound-but-verify-at-hardware-go-live; the founder's hands-on items are: browser full-height render in Chrome+Safari with a long receipt (§55/§97), and that the new paper QR scans to the correct `/r/` page. No CRITICAL/HIGH found.
+**The print trust boundary is sound and the print path never blocks a sale.** Both agent guards are enforced in the binary and are attack-resistant — SSRF via resolve-then-check-resolved-IP-then-connect-to-literal (DNS-rebinding-safe, rejects public + cloud-metadata + link-local across v4/v6), CSWSH via an Origin allowlist that rejects suffix-spoofs plus a TOFU pairing-token second layer — and both are already 100% test-covered (63). Printing is fully decoupled from the commit, never throws, and is bounded at 15s (no infinite spinner). The cash-drawer pulse is correctly AND-gated (cash tender AND drawer connected) at the instruction layer. `reprintCount` is a race-safe DB-side increment. **Two things shipped this pass** (`d563d0ff`): #61 print-button in-flight guard (§34), and #62 the country-agnostic receipt-code seam that resolves the open "QR on paper" decision into a 10-year foundation (barcode + link-QR default; fiscal-QR extension point for ZATCA/IRN). #64 stale-version policy decided (warn-not-block). **Asala prints via the browser** (all registers `printer_type=none`), so thermal/cash-drawer/live-SSRF items are audited-sound-but-verify-at-hardware-go-live; the founder's hands-on items are: browser full-height render in Chrome+Safari with a long receipt (§55/§97), and that the new paper QR scans to the correct `/r/` page. No CRITICAL/HIGH found.
 
 ## ✅ Submodule 10 — Printing & Receipts — SIGNED OFF (2026-07-06)
 
@@ -601,7 +603,7 @@ Agent-binary security audit (SSRF + CSWSH trust boundary, read directly) + brows
 
 **Shipped this pass (erp main):** #61 print-button in-flight guard (§34) + #62 country-agnostic receipt-code seam (barcode + digital-receipt link-QR; fiscal-QR extension point) — both in `d563d0ff`, reviewer panel CLEAN, 27 web + 97 agent tests green, typecheck + i18n clean.
 
-**Founder hands-on verify (non-blocking, hardware/visual):** browser full-height receipt in Chrome + Safari with a 20+ line receipt; the new paper QR scans to the right `/r/` page; and, at hardware go-live, thermal/dot-matrix/Arabic-canvas render + cash-drawer pulse + live SSRF reject (`8.8.8.8` host).
+**Founder hands-on verify (non-blocking, hardware/visual):** browser full-height receipt in Chrome + Safari with a 20+ line receipt; the new paper QR scans to the right `/r/` page; and, at hardware go-live, thermal render + cash-drawer pulse + live SSRF reject (`8.8.8.8` host).
 
 **Verdict:** the highest-risk surface in the POS module — the agent trust boundary — is sound and unbypassable; printing never blocks a sale; the receipt-code foundation is country-agnostic for the next decade. Signed off.
 

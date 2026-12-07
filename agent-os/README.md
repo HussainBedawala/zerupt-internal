@@ -23,7 +23,7 @@ code repo; if an agent needs a fact about the product, it lives here.
 | **`marketing/`** | GTM context, offer, content style guide, build-in-public plan, and the `website/` sub-tree (specs + SEO + live digest). | Marketing agents |
 | **`customers/`** | Who we sell to: `personas/`, `journeys/`, `testing-checklists/`, and `test-data/` fixtures. | Marketing + Product |
 | **`product/`** | What we've built: `mission.md`, `tech-stack.md`, `system-architecture.md`, `feature-catalog/` (canonical feature list), and `modules/` (per-module design specs). | Product + Marketing |
-| **`engineering/`** | Deep as-built technical specs (accounting internals, auth, DB architecture, tenant provisioning, knowledge-graph, ZATCA, MCP). | Dev agents |
+| **`engineering/`** | Deep as-built technical specs (accounting internals, auth, DB architecture, tenant provisioning, knowledge-graph, MCP). | Dev agents |
 | **`ops/`** | Runbooks (e.g. provisioning recovery). | Ops |
 
 ---

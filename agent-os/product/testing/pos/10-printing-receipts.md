@@ -5,13 +5,13 @@
 - **Route(s):** Print actions on `/pos` (post-sale, reprint); printer setup in register config (`/pos/registers/:id` or settings)
 - **Feature dir:** `apps/web/src/app/[locale]/(pos)/pos/` — print trigger components; register settings panel
 - **API:** No HTTP endpoint — print is local, via WebSocket to print agent at `ws://127.0.0.1:9723`
-- **Tables:** `pos_registers` (`printerType`, `connection`, `host`, `port`, `cashDrawerConnected`, `dotMatrixMode`)
+- **Tables:** `pos_registers` (`printerType`, `connection`, `host`, `port`, `cashDrawerConnected`)
 - **Depends on:** 01-register-session (register config exists), 02-transaction-lifecycle (completed transaction), 07-receipt-model (receipt data is correct before printing).
 
 ## 0. Preconditions
 
 - [ ] Print agent is running on the test workstation at `ws://127.0.0.1:9723`; confirm the WebSocket handshake succeeds before testing print paths.
-- [ ] Register is configured with a printer type (thermal or dot-matrix), correct host/port, and `cashDrawerConnected` set to match the physical setup.
+- [ ] Register is configured with a printer type (80mm or 58mm thermal, or A4), correct host/port, and `cashDrawerConnected` set to match the physical setup.
 - [ ] At least one completed transaction exists to trigger a print.
 - [ ] A second machine or separate test (using an invalid host/non-RFC1918 IP) is available to test the SSRF guard.
 - [ ] Arabic locale enabled for one test of bilingual receipt rendering.
@@ -54,11 +54,7 @@ For each action: verify the happy path **and** the four states — loading / err
 - [ ] **Long item names** — an item name longer than the paper width is either wrapped or truncated with "…"; it does not cause the receipt to produce garbled ESC/POS bytes.
 - [ ] **`window.print()` fallback** — if the print agent is unavailable, the browser's `window.print()` thermal fallback is triggered; the fallback layout is visually acceptable for a thermal receipt; content is not truncated (scrollable areas do not cut off mid-receipt).
 
-### Dot-matrix receipt (`dotMatrixMode = true`)
-
-- [ ] **Dot-matrix (graphics mode)** — when `dotMatrixMode = true`, the agent uses `ESC * 24-pin` raster graphics mode; confirm that a real dot-matrix printer produces a legible receipt (this cannot be fully tested in simulation).
-- [ ] **Arabic via canvas bitmap** — Arabic text on dot-matrix is rendered by converting the text to a canvas bitmap and sending it as a raster image; confirm this path does not crash the agent; confirm the output is legible on a real printer if available.
-- [ ] **`window.print()` fallback on dot-matrix** — if the agent is unavailable, the browser fallback is triggered; the fallback may not support dot-matrix formatting; the cashier is warned that the printout may not be formatted correctly.
+Dot matrix was removed (Dec 2026); add back only if a customer asks.
 
 ### Security guards
 
@@ -82,7 +78,6 @@ For each action: verify the happy path **and** the four states — loading / err
 - [ ] **Cashier on the wrong workstation (no local agent):** the POS cannot reach `ws://127.0.0.1:9723` from a workstation where the agent is not installed; the POS shows a "printer not available on this device" message; the cashier can still complete sales and show screen receipts.
 - [ ] **`window.print()` fallback truncates:** if the browser's print dialog truncates the receipt (e.g. because the receipt is in a scrollable div that the browser cannot fully render), a customer may receive an incomplete paper receipt. Confirm the fallback uses a print-specific CSS layout that forces full-height rendering.
 - [ ] **Agent version is stale (months old binary):** the agent may not support new receipt fields or ESC/POS commands added since the binary was distributed. The POS should check the agent version on connect and warn if below the minimum supported version; it must not crash silently on unrecognized commands.
-- [ ] **Dot-matrix Arabic canvas bitmap is very slow:** rendering Arabic text to a canvas bitmap and transmitting it as raster data over a local WebSocket is slower than standard ESC/POS text; on a busy POS this could cause perceptible delay. Test with a full receipt and measure time-to-print.
 - [ ] **RTL (Arabic) on the post-sale print button and reprint prompt:** UI surrounding the print actions renders correctly under RTL; the print button label is localized.
 
 ## 4. Cross-module / integration
@@ -93,7 +88,6 @@ For each action: verify the happy path **and** the four states — loading / err
 
 ## 5. Known gaps (from recon — verify or track)
 
-- **`dotMatrixMode = true` with Arabic via canvas bitmap is complex and requires real-printer testing** — the canvas-to-raster path has not been verified on a physical dot-matrix printer with Arabic content; simulation alone cannot confirm legibility. Schedule a real-printer test session with an actual dot-matrix device before go-live in environments that use dot-matrix. **HIGH** for dot-matrix tenants; **LOW** for thermal-only deployments.
 - **`window.print()` thermal fallback may truncate** — the browser print layout for receipts has not been confirmed to render the full receipt without cutting off content in scrollable containers. Verify in Chrome and Safari (common on POS machines) with a long receipt (20+ items). **MEDIUM**.
 - **Print agent is a per-workstation manual-update binary** — there is no auto-update mechanism; stale agent versions will accumulate across a tenant's fleet of POS workstations. A stale agent that does not support new ESC/POS commands or security fixes is a reliability and security risk. Consider an agent version check at POS startup and a mandatory update prompt. **MEDIUM** reliability; **HIGH** security (stale agents may lack the SSRF or CSWSH guards if they were added in a later version).
 - **SSRF guard implementation location** — whether the RFC1918 host allowlist is enforced in the agent binary or in the frontend configuration is unconfirmed. If enforced only in the frontend, a modified client could bypass it. Confirm the guard is in the agent binary. **HIGH** security.

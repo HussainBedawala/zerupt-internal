@@ -12,7 +12,7 @@ Currency configuration spans two levels:
 
 ```
 Tenant: Acme Group
-├── CurrencyPolicy: { roundingMode: HALF_UP, exchangeRateSource: Manual }
+├── CurrencyPolicy: { exchangeRateSource: Manual }
 ├── TenantCurrency: [AED, KWD, SGD, USD, EUR]  ← shared whitelist
 │
 ├── LegalEntity: Acme UAE    → functionalCurrency: AED
@@ -34,7 +34,6 @@ One row per tenant. Controls global currency behavior.
 |-------|------|-------------|
 | `tenantId` | UUID | PK (singleton per tenant) |
 | `isMultiCurrencyEnabled` | boolean | Controls whether multi-currency UI features are shown. Even if false, each entity's functional currency is always set. |
-| `roundingMode` | enum | `HALF_UP`, `BANKERS` |
 | `changedAt` | datetime | Last policy change |
 
 ## Supported Currencies (Tenant-Wide)

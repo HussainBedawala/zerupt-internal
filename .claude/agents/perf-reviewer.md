@@ -26,7 +26,7 @@ You review changes for speed and cost on a bootstrapped, multi-tenant retail ERP
 
 ### Polling and wake-ups (CRITICAL)
 - No `refetchInterval` / `setInterval` network call under 5 minutes without a written reason. Must stop at a terminal state and never run in a hidden tab or after idle. Prefer push: `useLiveChanges` (SSE) from `lib/hooks/use-live-changes.ts`.
-- `src/__tests__/refetch-interval-guard.test.ts` must pass; a new poll needs a `perf-poll: <reason>` comment or an allow-list entry with the reason.
+- The `zerupt/bounded-poll` lint rule (`erp/packages/eslint-config/zerupt-rules/bounded-poll.js`) must pass; a new poll needs a `perf-poll: <reason>` comment (the reason is what you review).
 - Server timers, cron and queue schedules belong in the nightly window (`common/maintenance`, `@NightlyJob`, 02:00 UTC), not on their own cadence. Each new schedule is a DB wake.
 - Nothing holds a DB connection open while idle (LISTEN only while a subscriber exists; pools idle out). Fire-and-forget writes on a timer are wake-ups too.
 - A listener or stream that reconnects forever without subscribers is a bug.

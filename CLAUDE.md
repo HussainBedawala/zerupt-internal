@@ -16,6 +16,7 @@ The world's first agentic AI retail ERP. Signup to live with real data in under 
 | `erp/packages/db/CLAUDE.md` | Drizzle commands, migration rules, provisioning snapshot, tenant schema lessons |
 | `erp/packages/db-admin/CLAUDE.md` | admin schema, cells, entitlements/packs |
 | `erp/DESIGN.md` | design system, brand, action lifecycle + error formula (§9-10) |
+| `erp/TESTING.md` | test tiers, test-DB safety rules + local cluster setup, never-delete guard list |
 | `.claude/commands/work.md` | `/work` flow, Linear labels, phase-to-spec map, reviewer dispatch, coverage |
 | `erp/docs/CODEMAPS/<module>.md` | routes, services, tables, file paths per module (read FIRST before exploring) |
 
@@ -53,6 +54,8 @@ Bug fix = root cause, not symptom: grep every caller, fix the shared function on
 
 ### Running tests (CRITICAL: applies to every agent, every session)
 
+Test tiers, the integration/test-DB safety rules and the test-writing policy live in `erp/TESTING.md`.
+
 Parallel and batched suite runs deadlock the machine and read other agents' half-written files. So:
 
 - **Run only the tests that are necessary**: the exact spec files covering what changed. Never a whole package, never "the full suite".
@@ -60,7 +63,7 @@ Parallel and batched suite runs deadlock the machine and read other agents' half
 - **Large or full suites are deferred** to the very end, after ALL tasks are finished, and run **only when the founder explicitly says so** (or the founder runs them). Never on your own initiative.
 - **SWC transpiles, `tsc` type-checks; never swap them.** SWC (`nest build`, `@swc/jest`, dev) strips types without checking, so green jest/build proves NOTHING about types. The only type check is the package's own `typecheck` script (incremental `tsc` with a cache in `node_modules/.cache/tsc`): API `cd erp/apps/api && NODE_OPTIONS=--max-old-space-size=12288 pnpm typecheck > tsc.out; echo $?`, web `cd erp/apps/web && pnpm typecheck`. Never bare `npx tsc --noEmit` (no cache: cold multi-minute run, writes nothing for the next run).
 - Typecheck/lint/i18n:check: once, at the end, on a settled tree, per affected app. Never after each small edit; during rapid UI/fix iteration make the edit, say it is unverified, and offer a check in one line. Whole-app `next build` / `pnpm build` count as large runs.
-- Use the full spec filename (`items.service.spec`, not `items.service`): a loose pattern silently matches several suites, which is batching. Never start a run while one is going; check real node processes only: `ps -Ao comm,args | awk '$1 ~ /node$/ && /(jest|vitest)/'` (`pgrep -f` also matches other sessions' wait-loop shells and waits forever). Don't re-run a suite that already passed unless its files changed since.
+- Use the full spec filename (`items.service.spec`, not `items.service`): a loose pattern silently matches several suites, which is batching. Never start a run while one is going: manual runs go through the machine lock, `erp/scripts/test-lock.sh run -- <cmd>` (`pgrep -f` matches other sessions' wait-loop shells and waits forever). The pre-push hook takes the same lock. Don't re-run a suite that already passed unless its files changed since.
 - Is a failure pre-existing? `git diff --quiet HEAD -- <file>` or `git show HEAD:<path>`, never stash/pop.
 - Commands: API `cd erp/apps/api && npx jest <filename-pattern> --no-coverage` (confirm "Test Suites: 1"; `--testPathPatterns` silently matches 0 files in Jest 30, and `pnpm ... test` exits 0 on no match). Web/shared `cd <package> && npx vitest run <fragment>` (`pnpm --filter @zerupt/web test -- <path>` does NOT filter; it runs everything). Never pipe a check to `tail` without reading its real exit code.
 - Vitest: `vi.mock("@zerupt/shared", ...)` blanks formatters AND the label layer; spread `...(await importOriginal())` first. Snapshots are evidence: never bulk `-u`; classify every changed line first.
@@ -125,7 +128,7 @@ erp/apps/{web,api,ai,website}  erp/packages/{shared,db,db-admin,tenant-context,u
 ## Cross-cutting gotchas
 
 - **API contract version, not commit**: `API_CONTRACT_VERSION` (`packages/shared/src/release-header.ts`) rides the `x-zerupt-release` header; tabs reload only when API > web. Bump in the SAME PR as a breaking change (an old tab would crash/misread/miswrite: renamed/removed/retyped/re-meant field, newly required request field, stricter validation, removed endpoint, unhandled enum, changed error code). Additive = no bump; prefer expand-then-contract; when in doubt bump. Full rules in that file.
-- **Render API enums via `lookupEnum(map, v, fallback)`** (`@zerupt/shared`), never `MAP[v]`; client-derived keys carry `// enum-local: <why>`. Pinned by `apps/web/src/__tests__/enum-lookup-guard.test.ts`.
+- **Render API enums via `lookupEnum(map, v, fallback)`** (`@zerupt/shared`), never `MAP[v]`; client-derived keys carry `// enum-local: <why>`. Enforced by lint rule `zerupt/enum-lookup`.
 - **Printed documents bind to the DOCUMENT's language**, never the viewer's UI locale. No `useTranslations`/`useLocale` inside a printed document tree; thread labels from the document label layer. Only exemption: POS Z-report (documented in its header). Scope print audits by what RENDERS (`features/zatca/**`, `pos/**`, `invoices/**` render onto documents from outside `print/**`). See `erp/docs/CODEMAPS/print.md`.
 - **Validate with the real parser, never string surgery**: parse URLs with `URL`, then check the parsed parts (`startsWith` left `/\evil.com` open).
 - **Validate layout/format constants against the WORST-CASE country**, never the first customer's (a column that fit KWD-no-tax broke Indian GST invoices).
@@ -134,7 +137,7 @@ erp/apps/{web,api,ai,website}  erp/packages/{shared,db,db-admin,tenant-context,u
 
 ## Performance budget (Neon bills every awake minute; users are far from Singapore)
 
-- **Push over poll.** No `refetchInterval`/timer network call under 5 min; stop at terminal state and in hidden/idle tabs. Use `useLiveChanges` (SSE). Pinned by `apps/web/src/__tests__/refetch-interval-guard.test.ts` (`perf-poll:` comment = justification).
+- **Push over poll.** No `refetchInterval`/timer network call under 5 min; stop at terminal state and in hidden/idle tabs. Use `useLiveChanges` (SSE). Enforced by lint rule `zerupt/bounded-poll` (`perf-poll:` comment = justification).
 - **Never hold or wake the DB on a timer.** Schedules go in the 02:00 UTC `@NightlyJob` window; no idle-open connections; LISTEN only with a subscriber.
 - **Display-only dashboards** read canonical report services; precompute what is read often (`gl_daily_balances` + readiness fallback); one overview endpoint, not N calls.
 - **Every new query:** tenant-scoped, `EXPLAIN (ANALYZE, BUFFERS)` on the largest tenant, indexed (no index without a reader), server-paginated, batched in imports.
@@ -147,7 +150,7 @@ erp/apps/{web,api,ai,website}  erp/packages/{shared,db,db-admin,tenant-context,u
 ## CI/CD guardrails (set Nov 2026; never weaken without the founder)
 
 - **One pipeline: `erp/.github/workflows/ci.yml`.** Never add a second deploy or check workflow; extend `ci.yml`. Required check is "CI pass". Details in `erp/CLAUDE.md`.
-- **CI runs no tests** (typecheck, lint, SQL/snapshot/i18n guards, build only). The affected API and web suites (`jest --changedSince=<last green>`, `vitest run --changed <last green>`) must pass LOCALLY before every push to main.
+- **CI runs no tests** (typecheck, lint, SQL/snapshot/i18n guards, build only). The pre-push hook runs typecheck plus the related suites (forced money/tenant/auth set, overflow policy: `erp/TESTING.md`), sequentially under the machine lock; they must pass LOCALLY before every push to main.
 - **Checks run once, in GitHub Actions, on changed packages only** (`scripts/ci/changes.sh` is the single source of app paths). Vercel and Railway never re-run lint, typecheck or tests (Dockerfile has no `tsc`; `ignoreBuildErrors` only under CI/Vercel).
 - **No Vercel git, preview or dev builds** (`git.deploymentEnabled: false` in each `vercel.json`). Developers test locally; frontends deploy only via `vercel deploy --prebuilt` from `ci.yml` on `main`.
 - **Railway deploys api/ai** with Wait for CI; its `watchPatterns` in `railway.json` must match what the code imports. New shared package used by the API = add it there.

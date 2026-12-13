@@ -32,7 +32,7 @@
 | `settings.branches.active` | `{ branches[], defaultWarehouseByBranch{} }` | Tenant |
 | `settings.legal-entity.resolve` | `{ legalEntityId, code, name, countryCode, functionalCurrency, isDefault }` | Per entity |
 | `settings.legal-entity.forBranch` | `{ branchId } → { legalEntityId, functionalCurrency, countryCode }` | Per branch |
-| `settings.currency.policy` | `{ isMultiCurrencyEnabled, roundingMode, allowedCurrencies[], ratePolicy }` | Tenant |
+| `settings.currency.policy` | `{ isMultiCurrencyEnabled, allowedCurrencies[], ratePolicy }` | Tenant |
 | `settings.currency.forEntity` | `{ legalEntityId } → { functionalCurrency, decimalPlaces }` | Per entity |
 | `settings.tax.profile` | `{ profileId, components[], rates[] }` | Per entity/branch |
 | `settings.numbering.getSequence` | `{ documentType, branchId, format, nextNumber }` | Per branch |

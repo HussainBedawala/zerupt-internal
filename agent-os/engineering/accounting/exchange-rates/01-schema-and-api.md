@@ -87,7 +87,6 @@ Controls multi-currency behavior. Already implemented in `CurrencyConfigService`
 | Column | Type | Purpose |
 |--------|------|---------|
 | `is_multi_currency_enabled` | boolean | Master toggle |
-| `rounding_mode` | enum | `half_up` / `half_even` / `half_down` |
 | `exchange_rate_source` | enum | `manual` / `api` |
 | `exchange_rate_provider` | varchar(100) | Provider name (e.g., `exchangerate.host`) |
 | `exchange_rate_frequency` | enum | `manual` / `daily` / `monthly` |

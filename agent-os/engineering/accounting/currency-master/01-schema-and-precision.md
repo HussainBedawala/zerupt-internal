@@ -43,7 +43,6 @@ Singleton per tenant. Lazy-loaded with defaults on first access.
 | `id` | uuid | random | PK |
 | `tenant_id` | uuid | — | Tenant isolation |
 | `is_multi_currency_enabled` | boolean | false | Master toggle — when false, only functional currency allowed |
-| `rounding_mode` | enum | `half_up` | `half_up` / `bankers` (IAS 21 recommends banker's rounding) |
 | `exchange_rate_source` | enum | `manual` | `manual` / `auto_fetched` |
 | `exchange_rate_provider` | varchar(100) | null | Provider name when source = auto_fetched |
 | `exchange_rate_frequency` | enum | `manual` | `manual` / `daily` / `hourly` |
@@ -82,17 +81,17 @@ Precision is critical for financial correctness. The system uses three precision
 | Exchange rate storage | numeric(18,10) | Schema CHECK constraint |
 | JE line amounts | numeric(18,6) | Journal entry line schema |
 
-### Rounding Modes
+### Rounding rule (canonical statement)
 
-| Mode | Behavior | Use Case |
-|------|----------|----------|
-| `half_up` | 0.5 rounds up (standard commercial) | Default for most MENA/SEA |
-| `bankers` | 0.5 rounds to nearest even (IAS 21) | Recommended for financial reporting |
+Every monetary computation uses **ROUND_HALF_EVEN** (banker's rounding, 0.5 rounds to the nearest even digit)
+at 6 decimal places for storage. It is not configurable per tenant; other docs point here. Example: 36.725 posts
+as 36.72 and 771.225 as 771.22. Engine detail: `journal-entries/02-posting-pipeline.md`. (The legacy
+`rounding_mode` policy column is dead and being dropped.)
 
 ### Where Rounding Applies
 
 1. **JE line amounts** — rounded to 6 decimal places before storage
-2. **FX conversion** — `amount_tc × rate` rounded per `currency_policies.rounding_mode`
+2. **FX conversion** — `amount_tc × rate` rounded ROUND_HALF_EVEN (see Rounding rule above)
 3. **Tax calculation** — rounded to currency's `decimal_places` before adding to total
 4. **Display** — formatted to `decimal_places` in frontend
 

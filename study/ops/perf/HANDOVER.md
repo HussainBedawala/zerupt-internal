@@ -72,7 +72,7 @@ Dean & Barroso "Tail at Scale" (fan-out amplifies p99; hedged requests); Nielsen
 
 ## 6. Code changes BUILT (uncommitted, reviewed, final-pass verified)
 
-All verified in the final pass: every touched test file passes (one file at a time), API typecheck 0 errors, web typecheck 0 errors in our code, i18n parity OK, drift 0 violations. Integration test `gl-daily-balances.integration` 18/18 on local PG17 (`INTEGRATION_TEST_PG_URL=postgresql://<osuser>@localhost:5432/postgres npx jest --config jest-integration.config.js gl-daily-balances --no-coverage -i`; never point at Neon).
+All verified in the final pass: every touched test file passes (one file at a time), API typecheck 0 errors, web typecheck 0 errors in our code, i18n parity OK, drift 0 violations. Integration test `gl-daily-balances.integration` 18/18 on local PG17 (run per `erp/TESTING.md` (dedicated local test cluster; never point at Neon)).
 
 ### 6.1 Event-driven dashboard (no polling)
 - Web: 60s polling removed (`apps/web/src/features/dashboard/api/dashboard-queries.ts`, LIVE = staleTime only). Generic hook `apps/web/src/lib/hooks/use-live-changes.ts` (`useLiveChanges({keysForTopics, allKeys, enabled, keepAlive})` returns `{paused, wake, denied}`); `use-dashboard-changes.ts` is a thin wrapper. Shared `src/lib/topic-buffer.ts` (3s trailing coalesce, 10s maxWait). `src/lib/hooks/use-resilient-stream.ts` extended (named eventNames, onError on null/failed getUrl, generation race fix, hidden tab = disconnect, getUrl every connect).

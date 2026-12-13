@@ -31,7 +31,7 @@ Priority order:
 2. Header-level `exchangeRate` from event payload
 3. DB lookup via `ExchangeRateService.getRate()` (only when rate is "1" and currencies differ)
 
-Conversion: `Decimal.js` with `precision=28, ROUND_HALF_EVEN`. Amounts stored at 6dp.
+Conversion: `Decimal.js` with `precision=28, ROUND_HALF_EVEN` (canonical rule: `currency-master/01-schema-and-precision.md`). Amounts stored at 6dp.
 
 ## Idempotency
 

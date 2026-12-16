@@ -22,15 +22,17 @@ graphify query  "existing money formatter" --graph $G  # reuse check (lazy-first
 ```bash
 study/ops/graphify/check-drift.sh
 ```
-Refreshes the graph (free, AST-only, no LLM) then verifies the **"dependencies
-point DOWN toward accounting/inventory"** invariant. Exit 1 on any upward
-violation (a foundational module importing up into pos/sales/purchase). Import
-cycles are printed as advisory. Baseline at build time: **0 violations**, 4
-cycles. `/harden` runs this each layer; run it before any go-live claim.
+Scans the `apps/api/src` import specifiers directly (about 5 s, no graphify) and
+verifies the **"dependencies point DOWN toward accounting/inventory"** invariant.
+Exit 1 on any upward violation (a foundational module importing up into
+pos/sales/purchase). Import cycles are printed as advisory. Baseline 2026-12-13:
+**0 violations, 0 cycles**. `/harden` runs this each layer; run it before any
+go-live claim. It used to refresh the graphify graph first (about 7 min); the
+direct scan is faster and more exact (graphify adds name-matched false edges).
 
 ## Freshness (make-or-break)
-A stale graph lies. `check-drift.sh` refreshes automatically. To refresh the
-queryable graph manually after code changes:
+A stale graph lies. `check-drift.sh` no longer touches the graph, so refresh the
+queryable graph manually after code changes, before relying on query/affected:
 `cd erp && GRAPHIFY_OUT=$PWD/../study/ops/graphify graphify update . --no-cluster` (free).
 A full labeled rebuild (communities + HTML + Obsidian, costs Claude-plan tokens):
 `graphify erp --backend claude-cli --out <tmp>` then `graphify cluster-only <tmp> --backend claude-cli`.

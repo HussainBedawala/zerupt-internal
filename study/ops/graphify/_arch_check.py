@@ -57,8 +57,55 @@ def layer_of(path):
     return None
 
 
+# ---- fast path: build the import graph straight from source (no graphify) ----
+# The invariants above only need file -> file import edges inside apps/api/src, and a
+# TypeScript file cannot depend on another without importing it. Scanning the import
+# specifiers directly takes seconds, where a full graphify refresh takes minutes.
+IMPORT_RE = re.compile(
+    r"""(?:import|export)\s[^'"]*?\sfrom\s*['"]([^'"]+)['"]"""
+    r"""|import\s*\(\s*['"]([^'"]+)['"]\s*\)"""
+    r"""|import\s+['"]([^'"]+)['"]"""
+    r"""|require\(\s*['"]([^'"]+)['"]\s*\)""",
+    re.S,
+)
+
+
+def _resolve(from_file, spec):
+    import os
+    if not spec.startswith("."):
+        return None
+    base = os.path.normpath(os.path.join(os.path.dirname(from_file), spec))
+    for cand in (base + ".ts", base + ".tsx", os.path.join(base, "index.ts"), base):
+        if os.path.isfile(cand) and cand.endswith((".ts", ".tsx")):
+            return cand
+    return None
+
+
+def scan_graph(erp_root):
+    """A graph.json-shaped dict built from import specifiers under apps/api/src."""
+    import os
+    src = os.path.join(erp_root, "apps", "api", "src")
+    nodes, links = [], []
+    for dirpath, dirnames, filenames in os.walk(src):
+        dirnames[:] = [d for d in dirnames if d not in ("node_modules", "dist")]
+        for name in filenames:
+            if not name.endswith((".ts", ".tsx")) or name.endswith(".d.ts"):
+                continue
+            path = os.path.join(dirpath, name)
+            nodes.append({"id": path, "source_file": path})
+            with open(path, encoding="utf-8", errors="ignore") as fh:
+                text = fh.read()
+            for m in IMPORT_RE.finditer(text):
+                spec = next(g for g in m.groups() if g)
+                target = _resolve(path, spec)
+                if target:
+                    links.append({"source": path, "target": target,
+                                  "source_file": path, "relation": "imports_from"})
+    return {"nodes": nodes, "links": links, "built_at_commit": "source scan"}
+
+
 def main(graph_path):
-    d = json.load(open(graph_path))
+    d = scan_graph(graph_path[len("--scan="):]) if graph_path.startswith("--scan=") else json.load(open(graph_path))
     id2file = {n["id"]: (n.get("source_file") or "") for n in d["nodes"]}
 
     # ---- 1. upward-dependency violations ----
@@ -154,6 +201,6 @@ def main(graph_path):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        print("usage: python3 _arch_check.py <graph.json>", file=sys.stderr)
+        print("usage: python3 _arch_check.py <graph.json> | --scan=<erp root>", file=sys.stderr)
         sys.exit(2)
     sys.exit(main(sys.argv[1]))
